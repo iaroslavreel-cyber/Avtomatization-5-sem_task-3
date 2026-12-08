@@ -20,6 +20,8 @@ class DashboardPage:
         self.glucose_input = sidebar.get_by_role("textbox", name="Значение глюкозы")
         self.send_button = sidebar.get_by_role("button", name="Отправить", exact=True)
         self.input_error = sidebar.get_by_text("Введите корректное число", exact=True)
+        self.alerts_link = sidebar.get_by_role("link", name="Тревоги")
+        self.alert_badge = self.alerts_link.locator("#alarms")
 
     @allure.step("Открыть дашборд для помпы {pump_id}")
     def open(self, pump_id):
@@ -48,3 +50,22 @@ class DashboardPage:
     def expect_empty_input_rejected(self):
         expect(self.input_error, "Devpanel должен сообщить об ошибке").to_be_visible()
         expect(self.glucose_value, "Пустой ввод изменил показание").to_have_text(NO_READING)
+
+    def alert_count(self):
+        if self.alert_badge.count() == 0:
+            return 0
+        return int(self.alert_badge.inner_text())
+
+    @allure.step("Проверить счётчик тревог {count}")
+    def expect_alert_count(self, count):
+        expect(self.alert_badge, f"Возле «Тревоги» должно быть {count}").to_have_text(str(count))
+        expect(self.alert_badge, "Счётчик тревог должен быть виден").to_be_visible()
+
+    @allure.step("Обновить список и проверить, что тревог нет")
+    def expect_no_alerts(self):
+        self.alerts_link.click()
+        with self.page.expect_response("**/alerts") as response:
+            self.page.get_by_role("button", name="Обновить", exact=True).click()
+        assert response.value.ok, "Список тревог не загрузился"
+        no_alerts = self.page.get_by_text("Активных тревог нет", exact=True)
+        expect(no_alerts, "Для нормальной глюкозы тревог быть не должно").to_be_visible()
