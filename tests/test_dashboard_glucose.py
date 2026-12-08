@@ -18,3 +18,9 @@ import pytest
 def test_glucose_at_boundaries(dashboard, value, label):
     dashboard.send_glucose(value)
     dashboard.expect_glucose(value, label)
+
+
+@allure.title("Пустое значение отклоняется")
+def test_empty_glucose(dashboard):
+    dashboard.send_glucose("")
+    dashboard.expect_empty_input_rejected()

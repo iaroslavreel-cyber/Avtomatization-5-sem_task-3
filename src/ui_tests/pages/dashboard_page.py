@@ -19,6 +19,7 @@ class DashboardPage:
         sidebar = page.get_by_role("complementary")
         self.glucose_input = sidebar.get_by_role("textbox", name="Значение глюкозы")
         self.send_button = sidebar.get_by_role("button", name="Отправить", exact=True)
+        self.input_error = sidebar.get_by_text("Введите корректное число", exact=True)
 
     @allure.step("Открыть дашборд для помпы {pump_id}")
     def open(self, pump_id):
@@ -42,3 +43,8 @@ class DashboardPage:
     def expect_glucose(self, value, label):
         expect(self.glucose_value, f"Ожидалось показание {value}").to_have_text(value)
         expect(self.glucose_label, f"Для {value} ожидалась подпись «{label}»").to_have_text(label)
+
+    @allure.step("Проверить ошибку при пустом вводе")
+    def expect_empty_input_rejected(self):
+        expect(self.input_error, "Devpanel должен сообщить об ошибке").to_be_visible()
+        expect(self.glucose_value, "Пустой ввод изменил показание").to_have_text(NO_READING)
