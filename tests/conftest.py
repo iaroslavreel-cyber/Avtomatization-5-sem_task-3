@@ -41,5 +41,7 @@ def page(context):
 @pytest.fixture
 def dashboard(page):
     dashboard = DashboardPage(page)
-    dashboard.open(f"ui-tests-{uuid4().hex}")
+    dashboard.open()
+    dashboard.select_pump(f"ui-tests-{uuid4().hex}")
+    dashboard.expect_no_reading()
     return dashboard

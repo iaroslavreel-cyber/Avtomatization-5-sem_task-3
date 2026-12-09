@@ -23,10 +23,14 @@ class DashboardPage:
         self.alerts_link = sidebar.get_by_role("link", name="Тревоги")
         self.alert_badge = self.alerts_link.locator("#alarms")
 
-    @allure.step("Открыть дашборд для помпы {pump_id}")
-    def open(self, pump_id):
+    @allure.step("Открыть дашборд")
+    def open(self):
         response = self.page.goto(DASHBOARD_URL, wait_until="domcontentloaded")
         assert response and response.ok, "Не удалось открыть дашборд"
+        expect(self.pump_input, "Поле ID помпы не загрузилось").to_be_visible()
+
+    @allure.step("Выбрать помпу {pump_id}")
+    def select_pump(self, pump_id):
         self.pump_input.fill(pump_id)
         self.apply_button.click()
         expect(self.apply_button, "Помпа не выбрана").to_be_disabled()
@@ -34,6 +38,9 @@ class DashboardPage:
         # Перезагрузка убирает незавершённые запросы старой помпы.
         self.page.reload(wait_until="domcontentloaded")
         expect(self.pump_input, "ID помпы не сохранился").to_have_value(pump_id)
+
+    @allure.step("Проверить отсутствие показаний у новой помпы")
+    def expect_no_reading(self):
         expect(self.glucose_value, "У новой помпы ещё нет показаний").to_have_text(NO_READING)
 
     @allure.step("Отправить значение «{value}» через Devpanel")
