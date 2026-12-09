@@ -39,9 +39,12 @@ def page(context):
 
 
 @pytest.fixture
+def pump_id():
+    return f"ui-tests-{uuid4().hex}"
+
+
+@pytest.fixture
 def dashboard(page):
     dashboard = DashboardPage(page)
     dashboard.open()
-    dashboard.select_pump(f"ui-tests-{uuid4().hex}")
-    dashboard.expect_no_reading()
     return dashboard

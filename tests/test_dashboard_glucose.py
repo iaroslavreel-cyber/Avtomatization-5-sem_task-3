@@ -15,12 +15,16 @@ import pytest
     ],
     ids=["below-low", "at-low", "above-low", "below-high", "at-high", "above-high"],
 )
-def test_glucose_at_boundaries(dashboard, value, label):
+def test_glucose_at_boundaries(dashboard, pump_id, value, label):
+    dashboard.select_pump(pump_id)
+    dashboard.expect_no_reading()
     dashboard.send_glucose(value)
     dashboard.expect_glucose(value, label)
 
 
 @allure.title("Пустое значение отклоняется")
-def test_empty_glucose(dashboard):
+def test_empty_glucose(dashboard, pump_id):
+    dashboard.select_pump(pump_id)
+    dashboard.expect_no_reading()
     dashboard.send_glucose("")
     dashboard.expect_empty_input_rejected()
