@@ -4,7 +4,7 @@ import pytest
 from ui_tests.constants import HIGH_GLUCOSE_LIMIT, LOW_GLUCOSE_LIMIT, GlucoseLabel
 
 
-@allure.title("Глюкоза {value}, подпись «{label}»")
+@allure.title("При отправке глюкозы {value} отображается это значение и подпись уровня «{label}»")
 @pytest.mark.parametrize(
     "value, label",
     [
