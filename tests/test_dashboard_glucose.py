@@ -1,19 +1,20 @@
 import allure
 import pytest
 
+from ui_tests.constants import HIGH_GLUCOSE_LIMIT, LOW_GLUCOSE_LIMIT, GlucoseLabel
+
 
 @allure.title("Глюкоза {value}, подпись «{label}»")
 @pytest.mark.parametrize(
     "value, label",
     [
-        ("4.4", "Низкий"),
-        ("4.5", "Низкий"),
-        ("4.6", "Норма"),
-        ("9.9", "Норма"),
-        ("10.0", "Высокий"),
-        ("10.1", "Высокий"),
+        pytest.param("4.4", GlucoseLabel.LOW.value, id="below-low"),
+        pytest.param(LOW_GLUCOSE_LIMIT, GlucoseLabel.LOW.value, id="at-low"),
+        pytest.param("4.6", GlucoseLabel.NORMAL.value, id="above-low"),
+        pytest.param("9.9", GlucoseLabel.NORMAL.value, id="below-high"),
+        pytest.param(HIGH_GLUCOSE_LIMIT, GlucoseLabel.HIGH.value, id="at-high"),
+        pytest.param("10.1", GlucoseLabel.HIGH.value, id="above-high"),
     ],
-    ids=["below-low", "at-low", "above-low", "below-high", "at-high", "above-high"],
 )
 def test_glucose_at_boundaries(dashboard, pump_id, value, label):
     dashboard.select_pump(pump_id)
